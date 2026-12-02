@@ -18,6 +18,7 @@ capabilities:
           - www.postgresql.org
           - apt.postgresql.org
           - www.anthropic.com
+          - www.githubstatus.com
           # for benchtop-riscv
           - buildroot.org
           - sources.buildroot.net
