@@ -17,4 +17,11 @@ capabilities:
           - boost.laravel.com
           - www.postgresql.org
           - apt.postgresql.org
-          - www.anthropic.com 
+          - www.anthropic.com
+          # for benchtop-riscv
+          - buildroot.org
+          - sources.buildroot.net
+          - cdn.kernel.org
+          - busybox.net
+          - ftp.gnu.org
+          - downloads.uclibc-ng.org
