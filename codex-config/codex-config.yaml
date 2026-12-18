@@ -24,6 +24,7 @@ capabilities:
             cat >> "$f" <<'EOF'
             # >>> codex-config >>>
             [tui]
+            theme = "catppuccin-mocha"
             status_line = [
               "thread-name",
               "model-with-reasoning",

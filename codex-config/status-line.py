@@ -34,32 +34,32 @@ def render(state):
         fields.append(text(name, "#94e2d5"))
 
     model = thread.get("model", {})
-    fields.append(text(model.get("display_name") or "Codex", "cyan"))
+    fields.append(text(model.get("display_name") or "Codex", "#89dceb"))
     if effort := model.get("reasoning_level"):
-        fields.append(text(effort, "magenta"))
+        fields.append(text(effort, "#cba6f7"))
 
     cwd = thread.get("workspace", {}).get("cwd")
     if cwd:
         path = Path(cwd)
         fields.append({
             "type": "text",
-            "children": [text(f"{USER}@{HOST}", "#ff8700"), ":", text(path.name or cwd, "blue")],
+            "children": [text(f"{USER}@{HOST}", "#fab387"), text(":", "#6c7086"), text(path.name or cwd, "#89b4fa")],
         })
 
     used = thread.get("usage", {}).get("context", {}).get("used_percentage")
     if used is not None:
-        fields.append(text(f"ctx:{used:.0f}%", "yellow"))
+        fields.append(text(f"ctx:{used:.0f}%", "#f9e2af"))
 
     limits = state.get("account", {}).get("rate_limits", [])
     quota = next((item for item in limits if item["limit_id"] == "codex"), {})
-    for key, label, color in (("primary_limit", "5h", "green"), ("secondary_limit", "7d", "red")):
+    for key, label, color in (("primary_limit", "5h", "#a6e3a1"), ("secondary_limit", "7d", "#f38ba8")):
         if window := quota.get(key):
             fields.append(text(f"{label}:{window['used_percent']:.0f}%", color))
 
     children = []
     for field in fields:
         if children:
-            children.append(" | ")
+            children.append(text(" | ", "#6c7086"))
         children.append(field)
     return {"type": "text", "children": children}
 
