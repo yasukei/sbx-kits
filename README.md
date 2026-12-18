@@ -8,8 +8,8 @@ My personal [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) kits (sche
 |---|---|---|
 | [`base`](base/) | mixin | Common setup for every sandbox |
 | [`network`](network/) | mixin | Network access my projects need |
-| [`claude-config`](claude-config/) | mixin | My Claude Code settings. Requires `claude` |
-| [`codex-config`](codex-config/) | mixin | My Codex settings. Requires `codex` |
+| [`claude-config`](claude-config/) | mixin | My Claude Code settings |
+| [`codex-config`](codex-config/) | mixin | My Codex settings |
 
 ## Develop
 
