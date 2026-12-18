@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Claude Code status line:
-#   model | effort | user@host:dir | ctx:N% | 5h:N% (reset in XhYYm) | 7d:N%
+#   session name | model | effort | user@host:dir | ctx:N% | 5h:N% (reset in XhYYm) | 7d:N%
 # Segments with no data are omitted.
 
 input=$(cat)
 get() { jq -r "$1" <<<"$input"; }
 
+name=$(get '.session_name // empty')
 model=$(get '.model.display_name')
 effort=$(get '.effort.level // empty')
 cwd=$(get '.workspace.current_dir')
@@ -25,6 +26,8 @@ case "$cwd" in
     ;;
 esac
 
+# Session name uses the same teal (#94e2d5) as Codex's status-thread color.
+[ -n "$name" ] && printf '\033[38;2;148;226;213m%s\033[0m | ' "$name"
 printf '\033[36m%s\033[0m' "$model"
 [ -n "$effort" ] && printf ' | \033[35m%s\033[0m' "$effort"
 printf ' | \033[38;5;208m%s@%s\033[0m:\033[34m%s\033[0m' "$(id -un)" "$(uname -n | cut -d. -f1)" "$dir"
