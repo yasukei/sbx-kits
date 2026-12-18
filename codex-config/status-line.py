@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import pwd
 import sys
+import time
 
 
 URI = "ui://sbx-status/footer"
@@ -54,7 +55,12 @@ def render(state):
     quota = next((item for item in limits if item["limit_id"] == "codex"), {})
     for key, label, color in (("primary_limit", "5h", "#a6e3a1"), ("secondary_limit", "7d", "#f38ba8")):
         if window := quota.get(key):
-            fields.append(text(f"{label}:{window['used_percent']:.0f}%", color))
+            value = f"{label}:{window['used_percent']:.0f}%"
+            if key == "primary_limit" and window.get("resets_at") is not None:
+                seconds = max(0, int(window["resets_at"]) - int(time.time()))
+                hours, minutes = divmod(seconds // 60, 60)
+                value += f" (reset in {hours}h{minutes:02d}m)"
+            fields.append(text(value, color))
 
     children = []
     for field in fields:
