@@ -5,6 +5,11 @@ displayName: yasukei/sbx-kits/codex-config
 description: My codex config
 requires: ["codex"]
 
+build: |
+  # syntax=docker/dockerfile:1
+  FROM scratch
+  COPY status-line.py /usr/local/share/my-kits/codex/status-line.py
+
 capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
@@ -20,13 +25,18 @@ capabilities:
             # >>> codex-config >>>
             [tui]
             status_line = [
+              "thread-name",
               "model-with-reasoning",
               "current-dir",
-              "thread-name",
               "context-used",
               "five-hour-limit",
               "weekly-limit",
             ]
+            status_line_provider = { server = "sbx-status", tool = "statusline" }
+
+            [mcp_servers.sbx-status]
+            command = "python3"
+            args = ["-u", "/usr/local/share/my-kits/codex/status-line.py"]
             # <<< codex-config <<<
             EOF
           user: "1000"
