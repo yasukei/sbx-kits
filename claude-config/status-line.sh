@@ -29,17 +29,19 @@ case "$cwd" in
 esac
 
 # Catppuccin Mocha palette, the same colors as the Codex status line.
-rgb() { printf -v "$1" '\033[38;2;%d;%d;%dm' "0x${2:0:2}" "0x${2:2:2}" "0x${2:4:2}"; }
-rgb teal 94e2d5     # session name
-rgb sky 89dceb      # model
-rgb mauve cba6f7    # effort
-rgb peach fab387    # user@host
-rgb blue 89b4fa     # directory
-rgb yellow f9e2af   # ctx and cache time
-rgb green a6e3a1    # 5h limit
-rgb red f38ba8      # 7d limit
-rgb overlay0 6c7086 # separators, ":" and the cold-cache 0m
-off=$'\033[0m'
+# Written in POSIX sh, like the host's inline statusLine command, which
+# Claude Code runs with sh.
+rgb() { g=${1#??}; printf '\033[38;2;%d;%d;%dm' "0x${1%????}" "0x${g%??}" "0x${1#????}"; }
+teal=$(rgb 94e2d5)     # session name
+sky=$(rgb 89dceb)      # model
+mauve=$(rgb cba6f7)    # effort
+peach=$(rgb fab387)    # user@host
+blue=$(rgb 89b4fa)     # directory
+yellow=$(rgb f9e2af)   # ctx and cache time
+green=$(rgb a6e3a1)    # 5h limit
+red=$(rgb f38ba8)      # 7d limit
+overlay0=$(rgb 6c7086) # separators, ":" and the cold-cache 0m
+off=$(printf '\033[0m')
 sep="$overlay0 | $off"
 
 [ -n "$name" ] && printf '%s%s%s%s' "$teal" "$name" "$off" "$sep"
