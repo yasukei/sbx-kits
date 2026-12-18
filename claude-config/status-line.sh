@@ -3,6 +3,9 @@
 #   session name | model | effort | user@host:dir | ctx:N% (Nm) | 5h:N% (reset in XhYYm) | 7d:N%
 # Segments with no data are omitted. (Nm) is the time left on the prompt
 # cache, shown as a gray 0m once it has gone cold.
+# Colors are Catppuccin Mocha, matching the Codex status line: Teal name,
+# Sky model, Mauve effort, Peach user@host, Blue dir, Yellow ctx, Green 5h,
+# Red 7d, and Overlay0 for separators and the cold-cache 0m.
 
 input=$(cat)
 get() { jq -r "$1" <<<"$input"; }
@@ -28,30 +31,29 @@ case "$cwd" in
     ;;
 esac
 
-# Session name uses the same teal (#94e2d5) as Codex's status-thread color.
-[ -n "$name" ] && printf '\033[38;2;148;226;213m%s\033[0m | ' "$name"
-printf '\033[36m%s\033[0m' "$model"
-[ -n "$effort" ] && printf ' | \033[35m%s\033[0m' "$effort"
-printf ' | \033[38;5;208m%s@%s\033[0m:\033[34m%s\033[0m' "$(id -un)" "$(uname -n | cut -d. -f1)" "$dir"
+[ -n "$name" ] && printf '\033[38;2;148;226;213m%s\033[0m\033[38;2;108;112;134m | \033[0m' "$name"
+printf '\033[38;2;137;220;235m%s\033[0m' "$model"
+[ -n "$effort" ] && printf '\033[38;2;108;112;134m | \033[0m\033[38;2;203;166;247m%s\033[0m' "$effort"
+printf '\033[38;2;108;112;134m | \033[0m\033[38;2;250;179;135m%s@%s\033[0m\033[38;2;108;112;134m:\033[0m\033[38;2;137;180;250m%s\033[0m' "$(id -un)" "$(uname -n | cut -d. -f1)" "$dir"
 if [ -n "$ctx" ]; then
-  printf ' | \033[33mctx:%.0f%%' "$ctx"
+  printf '\033[38;2;108;112;134m | \033[0m\033[38;2;249;226;175mctx:%.0f%%' "$ctx"
   if [ -n "$cache" ]; then
     s=$((cache - $(date +%s)))
     if [ "$s" -gt 0 ]; then
       printf ' (%dm)' $(((s + 59) / 60))
     else
-      printf ' (\033[90m0m\033[33m)'
+      printf ' (\033[38;2;108;112;134m0m\033[38;2;249;226;175m)'
     fi
   fi
   printf '\033[0m'
 fi
 if [ -n "$five" ]; then
-  printf ' | \033[32m5h:%.0f%%\033[0m' "$five"
+  printf '\033[38;2;108;112;134m | \033[0m\033[38;2;166;227;161m5h:%.0f%%\033[0m' "$five"
   if [ -n "$reset" ]; then
     s=$((reset - $(date +%s)))
     [ "$s" -lt 0 ] && s=0
-    printf '\033[32m (reset in %dh%02dm)\033[0m' $((s / 3600)) $((s % 3600 / 60))
+    printf '\033[38;2;166;227;161m (reset in %dh%02dm)\033[0m' $((s / 3600)) $((s % 3600 / 60))
   fi
 fi
-[ -n "$seven" ] && printf ' | \033[31m7d:%.0f%%\033[0m' "$seven"
+[ -n "$seven" ] && printf '\033[38;2;108;112;134m | \033[0m\033[38;2;243;139;168m7d:%.0f%%\033[0m' "$seven"
 true
