@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code status line:
-#   model | effort | dir | ctx:N% | 5h:N% (reset in XhYYm) | 7d:N%
+#   model | effort | user@host:dir | ctx:N% | 5h:N% (reset in XhYYm) | 7d:N%
 # Segments with no data are omitted.
 
 input=$(cat)
@@ -27,7 +27,7 @@ esac
 
 printf '\033[36m%s\033[0m' "$model"
 [ -n "$effort" ] && printf ' | \033[35m%s\033[0m' "$effort"
-printf ' | \033[34m%s\033[0m' "$dir"
+printf ' | \033[38;5;208m%s@%s\033[0m:\033[34m%s\033[0m' "$(id -un)" "$(uname -n | cut -d. -f1)" "$dir"
 [ -n "$ctx" ] && printf ' | \033[33mctx:%.0f%%\033[0m' "$ctx"
 if [ -n "$five" ]; then
   printf ' | \033[32m5h:%.0f%%\033[0m' "$five"
