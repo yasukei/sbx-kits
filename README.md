@@ -6,10 +6,10 @@ My personal [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) kits (sche
 
 | Kit | Kind | Description |
 |---|---|---|
-| [`base`](base/) | mixin | Git identity, GitHub SSH/git URLs rewritten to HTTPS, `shellcheck` (allows `deb.debian.org` for apt), and `/tmp` emptied at each sandbox start |
-| [`network`](network/) | mixin | Common network allow list (e.g. `code.claude.com`) |
-| [`claude-config`](claude-config/) | mixin | Claude Code status line. Requires `claude` |
-| [`codex-config`](codex-config/) | mixin | Codex status line. Requires `codex` |
+| [`base`](base/) | mixin | Common setup for every sandbox |
+| [`network`](network/) | mixin | Network access my projects need |
+| [`claude-config`](claude-config/) | mixin | My Claude Code settings. Requires `claude` |
+| [`codex-config`](codex-config/) | mixin | My Codex settings. Requires `codex` |
 
 ## Develop
 
