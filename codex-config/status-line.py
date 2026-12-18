@@ -1,12 +1,26 @@
 """A Codex statusline provider using newline-delimited MCP over stdio."""
 
 import json
+import math
 import os
 from pathlib import Path
 import pwd
 import sys
 import time
 
+
+# Catppuccin Mocha palette
+TEAL = "#94e2d5"      # Session name
+SKY = "#89dceb"       # Model
+MAUVE = "#cba6f7"     # Reasoning effort
+PEACH = "#fab387"     # User@host
+BLUE = "#89b4fa"      # Directory
+YELLOW = "#f9e2af"    # Context and cache time
+GREEN = "#a6e3a1"     # Five-hour limit
+RED = "#f38ba8"       # Weekly limit
+OVERLAY0 = "#6c7086"  # Separators and expired cache
+
+CACHE_TTL_SECONDS = 30 * 60  # Estimated prompt cache lifetime
 
 URI = "ui://sbx-status/footer"
 TOOL = {
@@ -28,32 +42,63 @@ def text(value, color):
     return {"type": "text", "props": {"color": color}, "children": [value]}
 
 
+# Codex supplies no cache expiry. Track input usage changes per thread in memory.
+cache_activity = {}
+
+
+def cache_minutes(thread):
+    key = thread.get("id")
+    usage = thread.get("usage", {})
+    count = usage.get("total", {}).get("total_input_tokens")
+    if count is None:
+        count = usage.get("context", {}).get("used_tokens")
+        key = (key, "context") if key else None
+    if not key or count is None:
+        return None
+
+    now = time.monotonic()
+    previous, updated = cache_activity.get(key, (count, None))
+    if count > previous:
+        updated = now
+    elif count < previous:
+        updated = None
+    cache_activity[key] = (count, updated)
+    if updated is None:
+        return None
+    return max(0, math.ceil((updated + CACHE_TTL_SECONDS - now) / 60))
+
+
 def render(state):
     thread = state.get("thread", {})
     fields = []
     if name := thread.get("name"):
-        fields.append(text(name, "#94e2d5"))
+        fields.append(text(name, TEAL))
 
     model = thread.get("model", {})
-    fields.append(text(model.get("display_name") or "Codex", "#89dceb"))
+    fields.append(text(model.get("display_name") or "Codex", SKY))
     if effort := model.get("reasoning_level"):
-        fields.append(text(effort, "#cba6f7"))
+        fields.append(text(effort, MAUVE))
 
     cwd = thread.get("workspace", {}).get("cwd")
     if cwd:
         path = Path(cwd)
         fields.append({
             "type": "text",
-            "children": [text(f"{USER}@{HOST}", "#fab387"), text(":", "#6c7086"), text(path.name or cwd, "#89b4fa")],
+            "children": [text(f"{USER}@{HOST}", PEACH), text(":", OVERLAY0), text(path.name or cwd, BLUE)],
         })
 
+    minutes = cache_minutes(thread)
     used = thread.get("usage", {}).get("context", {}).get("used_percentage")
     if used is not None:
-        fields.append(text(f"ctx:{used:.0f}%", "#f9e2af"))
+        ctx = text(f"ctx:{used:.0f}%", YELLOW)
+        if minutes is not None:
+            label = text("0m", OVERLAY0) if minutes == 0 else f"{minutes}m"
+            ctx["children"].extend([" (", label, ")"])
+        fields.append(ctx)
 
     limits = state.get("account", {}).get("rate_limits", [])
     quota = next((item for item in limits if item["limit_id"] == "codex"), {})
-    for key, label, color in (("primary_limit", "5h", "#a6e3a1"), ("secondary_limit", "7d", "#f38ba8")):
+    for key, label, color in (("primary_limit", "5h", GREEN), ("secondary_limit", "7d", RED)):
         if window := quota.get(key):
             value = f"{label}:{window['used_percent']:.0f}%"
             if key == "primary_limit" and window.get("resets_at") is not None:
@@ -65,7 +110,7 @@ def render(state):
     children = []
     for field in fields:
         if children:
-            children.append(text(" | ", "#6c7086"))
+            children.append(text(" | ", OVERLAY0))
         children.append(field)
     return {"type": "text", "children": children}
 
