@@ -6,7 +6,7 @@ My personal [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) kits (sche
 
 | Kit | Kind | Description |
 |---|---|---|
-| [`base`](base/) | mixin | Git identity, GitHub SSH/git URLs rewritten to HTTPS, and `shellcheck` (allows `deb.debian.org` for apt) |
+| [`base`](base/) | mixin | Git identity, GitHub SSH/git URLs rewritten to HTTPS, `shellcheck` (allows `deb.debian.org` for apt), and `/tmp` emptied at each sandbox start |
 | [`network`](network/) | mixin | Common network allow list (e.g. `code.claude.com`) |
 | [`claude-config`](claude-config/) | mixin | Claude Code status line. Requires `claude` |
 | [`codex-config`](codex-config/) | mixin | Codex status line. Requires `codex` |

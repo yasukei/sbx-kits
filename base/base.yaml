@@ -31,4 +31,11 @@ capabilities:
             apt-get install -y --no-install-recommends shellcheck
           user: "0"
           description: Install shellcheck
+      startup:
+        - command:
+            - sh
+            - -c
+            - find /tmp -mindepth 1 -maxdepth 1 ! -newer /proc/1 -exec rm -rf {} +
+          user: "0"
+          description: Remove /tmp entries left from before this boot
 
