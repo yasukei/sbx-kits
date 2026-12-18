@@ -3,9 +3,6 @@
 #   session name | model | effort | user@host:dir | ctx:N% (Nm) | 5h:N% (reset in XhYYm) | 7d:N%
 # Segments with no data are omitted. (Nm) is the time left on the prompt
 # cache, shown as a gray 0m once it has gone cold.
-# Colors are Catppuccin Mocha, matching the Codex status line: Teal name,
-# Sky model, Mauve effort, Peach user@host, Blue dir, Yellow ctx, Green 5h,
-# Red 7d, and Overlay0 for separators and the cold-cache 0m.
 
 input=$(cat)
 get() { jq -r "$1" <<<"$input"; }
@@ -31,29 +28,44 @@ case "$cwd" in
     ;;
 esac
 
-[ -n "$name" ] && printf '\033[38;2;148;226;213m%s\033[0m\033[38;2;108;112;134m | \033[0m' "$name"
-printf '\033[38;2;137;220;235m%s\033[0m' "$model"
-[ -n "$effort" ] && printf '\033[38;2;108;112;134m | \033[0m\033[38;2;203;166;247m%s\033[0m' "$effort"
-printf '\033[38;2;108;112;134m | \033[0m\033[38;2;250;179;135m%s@%s\033[0m\033[38;2;108;112;134m:\033[0m\033[38;2;137;180;250m%s\033[0m' "$(id -un)" "$(uname -n | cut -d. -f1)" "$dir"
+# Catppuccin Mocha palette, the same colors as the Codex status line.
+rgb() { printf -v "$1" '\033[38;2;%d;%d;%dm' "0x${2:0:2}" "0x${2:2:2}" "0x${2:4:2}"; }
+rgb teal 94e2d5     # session name
+rgb sky 89dceb      # model
+rgb mauve cba6f7    # effort
+rgb peach fab387    # user@host
+rgb blue 89b4fa     # directory
+rgb yellow f9e2af   # ctx and cache time
+rgb green a6e3a1    # 5h limit
+rgb red f38ba8      # 7d limit
+rgb overlay0 6c7086 # separators, ":" and the cold-cache 0m
+off=$'\033[0m'
+sep="$overlay0 | $off"
+
+[ -n "$name" ] && printf '%s%s%s%s' "$teal" "$name" "$off" "$sep"
+printf '%s%s%s' "$sky" "$model" "$off"
+[ -n "$effort" ] && printf '%s%s%s%s' "$sep" "$mauve" "$effort" "$off"
+printf '%s%s%s@%s%s' "$sep" "$peach" "$(id -un)" "$(uname -n | cut -d. -f1)" "$off"
+printf '%s:%s%s%s%s' "$overlay0" "$off" "$blue" "$dir" "$off"
 if [ -n "$ctx" ]; then
-  printf '\033[38;2;108;112;134m | \033[0m\033[38;2;249;226;175mctx:%.0f%%' "$ctx"
+  printf '%s%sctx:%.0f%%' "$sep" "$yellow" "$ctx"
   if [ -n "$cache" ]; then
     s=$((cache - $(date +%s)))
     if [ "$s" -gt 0 ]; then
       printf ' (%dm)' $(((s + 59) / 60))
     else
-      printf ' (\033[38;2;108;112;134m0m\033[38;2;249;226;175m)'
+      printf ' (%s0m%s)' "$overlay0" "$yellow"
     fi
   fi
-  printf '\033[0m'
+  printf '%s' "$off"
 fi
 if [ -n "$five" ]; then
-  printf '\033[38;2;108;112;134m | \033[0m\033[38;2;166;227;161m5h:%.0f%%\033[0m' "$five"
+  printf '%s%s5h:%.0f%%%s' "$sep" "$green" "$five" "$off"
   if [ -n "$reset" ]; then
     s=$((reset - $(date +%s)))
     [ "$s" -lt 0 ] && s=0
-    printf '\033[38;2;166;227;161m (reset in %dh%02dm)\033[0m' $((s / 3600)) $((s % 3600 / 60))
+    printf '%s (reset in %dh%02dm)%s' "$green" $((s / 3600)) $((s % 3600 / 60)) "$off"
   fi
 fi
-[ -n "$seven" ] && printf '\033[38;2;108;112;134m | \033[0m\033[38;2;243;139;168m7d:%.0f%%\033[0m' "$seven"
+[ -n "$seven" ] && printf '%s%s7d:%.0f%%%s' "$sep" "$red" "$seven" "$off"
 true
