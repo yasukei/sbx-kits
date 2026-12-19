@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 # Claude Code status line:
-#   session name | model | effort | user@host:dir | ctx:N% (Nm) | 5h:N% (reset in XhYYm) | 7d:N%
+#   session name            model | effort | user@host:dir | ctx:N% (Nm) | 5h:N% (reset in XhYYm) | 7d:N%
 # Segments with no data are omitted. (Nm) is the time left on the prompt
-# cache, shown as a gray 0m once it has gone cold.
+# cache, shown as a gray 0m once it has gone cold. Everything from the model
+# on is right-aligned to $COLUMNS, short of the /buddy pet's columns; when it
+# does not fit, or $COLUMNS is unset, the line falls back to one " | "-joined
+# row.
+
+# Columns the /buddy pet covers at the right of the status line. Claude Code
+# does not tell the script whether a buddy is shown, so this space is always
+# kept; change it when the buddy changes.
+bw=14
 
 input=$(cat)
 get() { jq -r "$1" <<<"$input"; }
@@ -44,30 +52,52 @@ overlay0=$(rgb 6c7086) # separators, ":" and the cold-cache 0m
 off=$(printf '\033[0m')
 sep="$overlay0 | $off"
 
-[ -n "$name" ] && printf '%s%s%s%s' "$teal" "$name" "$off" "$sep"
-printf '%s%s%s' "$sky" "$model" "$off"
-[ -n "$effort" ] && printf '%s%s%s%s' "$sep" "$mauve" "$effort" "$off"
-printf '%s%s%s@%s%s' "$sep" "$peach" "$(id -un)" "$(uname -n | cut -d. -f1)" "$off"
-printf '%s:%s%s%s%s' "$overlay0" "$off" "$blue" "$dir" "$off"
-if [ -n "$ctx" ]; then
-  printf '%s%sctx:%.0f%%' "$sep" "$yellow" "$ctx"
-  if [ -n "$cache" ]; then
-    s=$((cache - $(date +%s)))
-    if [ "$s" -gt 0 ]; then
-      printf ' (%dm)' $(((s + 59) / 60))
-    else
-      printf ' (%s0m%s)' "$overlay0" "$yellow"
+left=''
+[ -n "$name" ] && left="$teal$name$off"
+right=$(
+  printf '%s%s%s' "$sky" "$model" "$off"
+  [ -n "$effort" ] && printf '%s%s%s%s' "$sep" "$mauve" "$effort" "$off"
+  printf '%s%s%s@%s%s' "$sep" "$peach" "$(id -un)" "$(uname -n | cut -d. -f1)" "$off"
+  printf '%s:%s%s%s%s' "$overlay0" "$off" "$blue" "$dir" "$off"
+  if [ -n "$ctx" ]; then
+    printf '%s%sctx:%.0f%%' "$sep" "$yellow" "$ctx"
+    if [ -n "$cache" ]; then
+      s=$((cache - $(date +%s)))
+      if [ "$s" -gt 0 ]; then
+        printf ' (%dm)' $(((s + 59) / 60))
+      else
+        printf ' (%s0m%s)' "$overlay0" "$yellow"
+      fi
+    fi
+    printf '%s' "$off"
+  fi
+  if [ -n "$five" ]; then
+    printf '%s%s5h:%.0f%%%s' "$sep" "$green" "$five" "$off"
+    if [ -n "$reset" ]; then
+      s=$((reset - $(date +%s)))
+      [ "$s" -lt 0 ] && s=0
+      printf '%s (reset in %dh%02dm)%s' "$green" $((s / 3600)) $((s % 3600 / 60)) "$off"
     fi
   fi
-  printf '%s' "$off"
-fi
-if [ -n "$five" ]; then
-  printf '%s%s5h:%.0f%%%s' "$sep" "$green" "$five" "$off"
-  if [ -n "$reset" ]; then
-    s=$((reset - $(date +%s)))
-    [ "$s" -lt 0 ] && s=0
-    printf '%s (reset in %dh%02dm)%s' "$green" $((s / 3600)) $((s % 3600 / 60)) "$off"
+  [ -n "$seven" ] && printf '%s%s7d:%.0f%%%s' "$sep" "$red" "$seven" "$off"
+  true
+)
+
+# Pad between the two sides so the right one ends just short of the buddy.
+# Claude Code passes the width in $COLUMNS and needs 4 columns for its own
+# margins. wc -L counts display columns, so wide characters count as 2.
+esc=$(printf '\033')
+vis() { printf '%s' "$1" | sed "s/$esc\[[0-9;]*m//g" | wc -L; }
+gap=$((${COLUMNS:-0} - 4 - bw - $(vis "$left") - $(vis "$right")))
+if [ -n "$left" ]; then
+  if [ "$gap" -ge 3 ]; then
+    printf "%s%${gap}s%s" "$left" '' "$right"
+  else
+    printf '%s%s%s' "$left" "$sep" "$right"
   fi
+elif [ "$gap" -gt 0 ]; then
+  # Lead with a reset code so the padding is not taken as leading blanks.
+  printf "%s%${gap}s%s" "$off" '' "$right"
+else
+  printf '%s' "$right"
 fi
-[ -n "$seven" ] && printf '%s%s7d:%.0f%%%s' "$sep" "$red" "$seven" "$off"
-true
