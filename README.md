@@ -26,7 +26,3 @@ sbx kit inspect ./base --format yaml   # full content
 sbx run claude --kit ./base --kit ./network --kit ./claude-config
 sbx run codex --kit ./base --kit ./network --kit ./codex-config
 ```
-
-## Usage
-
-See [yasukei/sbx-workspace](https://github.com/yasukei/sbx-workspace).
