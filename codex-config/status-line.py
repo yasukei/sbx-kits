@@ -20,6 +20,7 @@ GREEN = "#a6e3a1"     # Five-hour limit
 RED = "#f38ba8"       # Weekly limit
 OVERLAY0 = "#6c7086"  # Separators and expired cache
 
+PET_PADDING = 14  # Reserve terminal columns for the Codex pet.
 CACHE_TTL_SECONDS = 30 * 60  # Estimated prompt cache lifetime
 
 URI = "ui://sbx-status/footer"
@@ -71,8 +72,7 @@ def cache_minutes(thread):
 def render(state):
     thread = state.get("thread", {})
     fields = []
-    if name := thread.get("name"):
-        fields.append(text(name, TEAL))
+    name = thread.get("name")
 
     model = thread.get("model", {})
     fields.append(text(model.get("display_name") or "Codex", SKY))
@@ -112,7 +112,13 @@ def render(state):
         if children:
             children.append(text(" | ", OVERLAY0))
         children.append(field)
-    return {"type": "text", "children": children}
+    children.append(" " * PET_PADDING)
+    right = {"type": "text", "props": {"preserveWhitespace": True}, "children": children}
+    return {
+        "type": "row",
+        "props": {"gap": 2, "justify": "between" if name else "end"},
+        "children": [text(name, TEAL), right] if name else [right],
+    }
 
 
 def respond(method, params):
