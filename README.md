@@ -1,6 +1,7 @@
 # sbx-kits
 
 My personal [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) kits (schema v3).
+Used together with [yasukei/sbx-workspace](https://github.com/yasukei/sbx-workspace).
 
 ## Kits
 
